@@ -1,0 +1,23 @@
+Options -Indexes
+
+RewriteEngine On
+
+# Protect environment file if it lands in web root.
+<Files ".env">
+  Require all denied
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</Files>
+
+# Serve existing files/folders directly.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# API routing.
+RewriteRule ^api/?$ api/index.php [QSA,L]
+RewriteRule ^api/(.*)$ api/index.php?path=$1 [QSA,L]
+
+# SPA fallback.
+RewriteRule ^ index.html [L]
